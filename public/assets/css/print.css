@@ -1,0 +1,90 @@
+/* ============================================================
+   STYLES D'IMPRESSION
+   Portfolio Professionnel — Randrianary Todisoa Fikasana
+   ============================================================ */
+
+@media print {
+    /* Masquer les éléments non imprimables */
+    .nav,
+    .back-to-top,
+    .hero__scroll,
+    .hero__socials,
+    .contact__form-wrap,
+    .btn,
+    .nav-overlay {
+        display: none !important;
+    }
+
+    /* Réinitialiser les couleurs de fond */
+    body,
+    .hero,
+    .skills,
+    .languages,
+    .footer {
+        background: white !important;
+        color: black !important;
+    }
+
+    /* Rétablir la lisibilité des textes */
+    .hero__name,
+    .hero__tagline,
+    .hero__meta,
+    .section-title,
+    .skill-card__title,
+    .timeline-item__org {
+        color: black !important;
+    }
+
+    .section-eyebrow,
+    .hero__title {
+        color: #0F766E !important;
+    }
+
+    /* Supprimer les ombres et effets */
+    .skill-card,
+    .project-card,
+    .edu-card,
+    .timeline-item__card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+
+    /* Éviter les coupures dans les cartes */
+    .skill-card,
+    .project-card,
+    .edu-card,
+    .timeline-item {
+        page-break-inside: avoid;
+    }
+
+    /* Sections — pas de coupure à l'intérieur */
+    section {
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Liens — afficher l'URL */
+    a[href]:not([href="#"]):not([href^="#"])::after {
+        content: " (" attr(href) ")";
+        font-size: 0.75em;
+        color: #666;
+    }
+
+    /* Container sans padding excessif */
+    .container {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Grille simplifiée */
+    .skills__grid,
+    .projects__grid {
+        display: block !important;
+    }
+
+    .skill-card,
+    .project-card {
+        margin-bottom: 1rem !important;
+        width: 100% !important;
+    }
+}

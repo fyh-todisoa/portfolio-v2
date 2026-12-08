@@ -1,0 +1,24 @@
+{
+    "name": "todisoa/portfolio",
+    "description": "Portfolio professionnel PHP MVC",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Randrianary Todisoa Fikasana",
+            "email": "todisoa.fikasana@example.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "phpmailer/phpmailer": "^7.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

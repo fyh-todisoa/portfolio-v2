@@ -1,0 +1,41 @@
+# Dépendances
+/vendor/
+
+# Variables d'environnement et secrets
+.env
+*.env
+config/secrets.php
+
+# Logs
+/storage/logs/*.log
+/storage/logs/*.txt
+
+# Documents personnels (ne pas committer le CV réel)
+
+
+# Photo personnelle
+
+
+# IDE et OS
+.idea/
+.vscode/
+*.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# PHP
+/public/assets/cache/
+*.cache
+
+# Composer lock (optionnel en solo)
+# composer.lock
+
+# Runtime data
+/storage/rate_limits/*
+!/storage/rate_limits/.gitkeep
+
+# Temporary files
+*.tmp
+*.bak
