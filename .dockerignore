@@ -1,0 +1,14 @@
+﻿.git
+.env
+.env.*
+!.env.example
+.idea
+.vscode
+vendor/
+storage/logs/*
+!storage/logs/.gitkeep
+storage/rate_limits/*
+!storage/rate_limits/.gitkeep
+*.log
+*.tmp
+*.bak

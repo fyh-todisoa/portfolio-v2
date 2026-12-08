@@ -1,0 +1,36 @@
+FROM dunglas/frankenphp:1-php8.4-bookworm
+
+# Extensions PHP nécessaires
+RUN install-php-extensions \
+    mbstring \
+    pdo_mysql \
+    gd \
+    curl \
+    zip \
+    opcache
+
+# Installation de Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Fichiers Composer et classes de l'application
+COPY composer.json composer.lock ./
+COPY app/ ./app/
+
+# Installation des dépendances
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --optimize-autoloader
+
+# Copie du reste du projet
+COPY . /app
+
+# Configuration Caddy
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+ENV SERVER_ROOT=/app/public
+
+EXPOSE 80

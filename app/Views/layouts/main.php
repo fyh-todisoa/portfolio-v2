@@ -52,7 +52,7 @@ $base = rtrim(BASE_URL, '/');
     <!-- Feuilles de style -->
     <link rel="stylesheet" href="<?= $base ?>/assets/css/style.css?v=5.3">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/animations.css?v=4.2">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/enhancements.css?v=5.4">
+    <link rel="stylesheet" href="<?= $base ?>/assets/css/enhancements.css?v=5.5">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/nova-components.css?v=4.0">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/responsive.css?v=5.2">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/print.css?v=4.1" media="print">
@@ -186,7 +186,7 @@ $base = rtrim(BASE_URL, '/');
 
 <!-- JavaScript -->
 <script src="<?= $base ?>/assets/js/main.js?v=5.3"></script>
-<script src="<?= $base ?>/assets/js/contact.js?v=4.8"></script>
+<script src="<?= $base ?>/assets/js/contact.js?v=4.9"></script>
 
 </body>
 </html>

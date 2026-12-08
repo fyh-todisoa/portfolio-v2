@@ -449,32 +449,46 @@ img[loading="eager"] {
 }
 
 .auto-reply-card {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.55rem;
     text-align: left;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(39, 103, 73, 0.16);
+    border-left: 3px solid #276749;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.form-feedback--error .auto-reply-card {
+    border-color: rgba(155, 44, 44, 0.18);
+    border-left-color: #9b2c2c;
 }
 
 .auto-reply-card__title {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    line-height: 1.4;
 }
 
 .auto-reply-card__greeting {
     font-weight: 600;
-    margin-top: 0.2rem;
+    margin: 0.2rem 0 0;
 }
 
 .auto-reply-card__body {
     font-size: 0.9rem;
     line-height: 1.6;
+    margin: 0;
 }
 
 .auto-reply-card__sig {
     font-size: 0.82rem;
     opacity: 0.85;
-    font-style: italic;
-    margin-top: 0.25rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    margin: 0.25rem 0 0;
 }
 
 .form-honeypot {

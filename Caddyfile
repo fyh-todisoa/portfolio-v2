@@ -1,0 +1,10 @@
+﻿:{$PORT:80} {
+    root * /app/public
+
+    encode zstd gzip
+
+    @blocked path /favicon-gen.php
+    respond @blocked 404
+
+    php_server
+}

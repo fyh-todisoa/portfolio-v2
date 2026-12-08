@@ -26,9 +26,11 @@ class ContactController extends Controller
         // Vérification CSRF
         $token = $this->rawInput('_csrf_token');
         if (!Security::verifyCsrfToken($token)) {
+            $newToken = Security::regenerateCsrfToken();
             $this->json([
                 'success' => false,
-                'message' => 'Token de sécurité invalide. Veuillez recharger la page.',
+                'message' => 'Votre session a expiré ou a changé. Le jeton a été actualisé; veuillez renvoyer le formulaire.',
+                'new_token' => $newToken,
             ], 403);
             return;
         }
@@ -87,19 +89,22 @@ class ContactController extends Controller
             $safeName    = trim($data['name']);
             $safeSubject = trim($data['subject']);
             $safeEmail   = trim($data['email']);
+            $displayName = mb_strtoupper(mb_substr($safeName, 0, 1, 'UTF-8'), 'UTF-8')
+                . mb_substr($safeName, 1, null, 'UTF-8');
 
             $this->json([
-                'success'    => true,
+                'success'    => !$loggedLocally,
+                'logged_locally' => $loggedLocally,
                 'message'    => $loggedLocally
-                    ? 'Votre message a été enregistré localement, mais n’a pas été transmis. Contactez-moi à contact.todisoa@gmail.com.'
-                    : 'Votre message a été transmis au service de messagerie.',
+                    ? 'L’envoi par e-mail n’a pas abouti. Pour garantir la réception de votre demande, contactez-moi directement à contact.todisoa@gmail.com.'
+                    : 'Votre message a bien été transmis. Merci de m’avoir contacté.',
                 'new_token'  => $newToken,
                 'auto_reply' => [
-                    'greeting' => 'Bonjour ' . $safeName . ',',
+                    'greeting' => 'Bonjour ' . $displayName . ',',
                     'body'     => $loggedLocally
-                        ? 'Le site n’a pas pu transmettre votre demande. Elle est uniquement enregistrée sur ce serveur; contactez-moi également à contact.todisoa@gmail.com.'
-                        : 'Merci pour votre message concernant « ' . $safeSubject . ' ». Votre demande a été transmise au service de messagerie et je vous répondrai à l\'adresse ' . $safeEmail . '.',
-                    'signature'=> 'Cordialement, Randrianary Todisoa Fikasana — Assistant Administratif & Gestion Informatique',
+                        ? 'Votre message n’a pas pu être transmis par e-mail. Écrivez-moi directement à contact.todisoa@gmail.com afin que je puisse vous répondre.'
+                        : 'Je vous remercie d’avoir pris le temps de m’écrire au sujet de « ' . $safeSubject . ' ». Votre message m’est bien parvenu et je vous répondrai à l’adresse ' . $safeEmail . ' dans les meilleurs délais.',
+                    'signature'=> 'Bien cordialement,' . "\n" . 'Randrianary Todisoa Fikasana' . "\n" . 'Assistant Administratif & Gestion Informatique',
                 ],
             ]);
         } else {

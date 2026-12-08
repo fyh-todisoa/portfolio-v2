@@ -166,15 +166,41 @@ class Contact
             $reply->addAddress($email, $name);
 
             $reply->isHTML(true);
-            $reply->Subject = 'Bien reçu : ' . $subject;
-            $reply->Body    = '<p>Bonjour <strong>' . $name . '</strong>,</p>'
-                . '<p>Merci pour votre message concernant <em>« ' . $subject . ' »</em>. '
-                . 'Je l\'ai bien reçu et je vous répondrai dans les plus brefs délais.</p>'
-                . '<p>Cordialement,<br><strong>Randrianary Todisoa Fikasana</strong><br>'
-                . 'Assistant Administratif &amp; Gestion Informatique</p>';
-            $reply->AltBody = "Bonjour {$name},\n\nMerci pour votre message concernant « {$subject} ». "
-                . "Je l'ai bien reçu et je vous répondrai dans les plus brefs délais.\n\n"
-                . "Cordialement,\nRandrianary Todisoa Fikasana";
+            $plainName    = html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $plainSubject = html_entity_decode($subject, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $reply->Subject = 'Confirmation de réception : ' . $plainSubject;
+            $reply->Body    = <<<HTML
+            <!doctype html>
+            <html lang="fr">
+            <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Confirmation de réception</title></head>
+            <body style="margin:0;padding:24px 12px;background:#f3f6f7;font-family:Arial,Helvetica,sans-serif;color:#263238;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+                <tr><td align="center">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;border-collapse:separate;border-spacing:0;background:#ffffff;border-radius:16px;overflow:hidden;">
+                    <tr><td style="padding:30px 34px;background:#111827;color:#ffffff;">
+                      <p style="margin:0 0 10px;color:#7dd3c7;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Portfolio · Message reçu</p>
+                      <h1 style="margin:0;font-size:24px;line-height:1.3;">Merci de m’avoir contacté</h1>
+                    </td></tr>
+                    <tr><td style="padding:32px 34px;font-size:15px;line-height:1.8;">
+                      <p style="margin:0 0 16px;">Bonjour <strong>{$name}</strong>,</p>
+                      <p style="margin:0 0 16px;">Je vous remercie d’avoir pris le temps de m’écrire au sujet de <strong>« {$subject} »</strong>.</p>
+                      <p style="margin:0 0 24px;">Votre message m’est bien parvenu. Je l’examinerai avec attention et vous répondrai à cette adresse dans les meilleurs délais.</p>
+                      <p style="margin:0;">Bien cordialement,</p>
+                      <p style="margin:4px 0 0;font-weight:bold;color:#111827;">Randrianary Todisoa Fikasana</p>
+                      <p style="margin:2px 0 0;color:#52616b;font-size:13px;">Assistant Administratif &amp; Gestion Informatique</p>
+                    </td></tr>
+                    <tr><td style="padding:16px 34px;background:#f7f9fa;color:#66737b;font-size:12px;">Cet accusé de réception est automatique. Vous pouvez répondre directement à cet e-mail pour poursuivre l’échange.</td></tr>
+                  </table>
+                </td></tr>
+              </table>
+            </body>
+            </html>
+            HTML;
+            $reply->AltBody = "Bonjour {$plainName},\n\n"
+                . "Je vous remercie d’avoir pris le temps de m’écrire au sujet de « {$plainSubject} ».\n"
+                . "Votre message m’est bien parvenu. Je l’examinerai avec attention et vous répondrai dans les meilleurs délais.\n\n"
+                . "Bien cordialement,\nRandrianary Todisoa Fikasana\n"
+                . "Assistant Administratif & Gestion Informatique";
 
             $reply->send();
         } catch (\Throwable $e) {
@@ -210,34 +236,45 @@ class Contact
      */
     private function buildHtmlBody(string $name, string $email, string $subject, string $message): string
     {
-        $date    = date('d/m/Y à H:i');
-        $msgHtml = nl2br($message);
+        $date         = date('d/m/Y à H:i');
+        $msgHtml      = nl2br($message);
+        $replySubject = rawurlencode('Re: [Portfolio] ' . html_entity_decode($subject, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $replyHref    = htmlspecialchars('mailto:' . $email . '?subject=' . $replySubject, ENT_QUOTES, 'UTF-8');
 
         return <<<HTML
-        <!DOCTYPE html>
+        <!doctype html>
         <html lang="fr">
-        <head><meta charset="UTF-8"><title>Nouveau message Portfolio</title></head>
-        <body style="font-family: 'Helvetica Neue', Arial, sans-serif; background:#F4F7F6; margin:0; padding:0;">
-          <div style="max-width:600px; margin:30px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-            <div style="background:#111827; color:#FFFFFF; padding:28px 32px;">
-              <h1 style="margin:0; font-size:1.4rem; font-weight:600;">📬 Nouveau message</h1>
-              <p style="margin:6px 0 0; opacity:0.7; font-size:0.9rem;">Portfolio — Randrianary Todisoa Fikasana</p>
-            </div>
-            <div style="padding:28px 32px;">
-              <table style="width:100%; border-collapse:collapse;">
-                <tr><td style="padding:8px 0; color:#4B5563; font-size:0.85rem; width:90px;">Nom</td><td style="padding:8px 0; font-weight:600;">{$name}</td></tr>
-                <tr><td style="padding:8px 0; color:#4B5563; font-size:0.85rem;">E-mail</td><td style="padding:8px 0;"><a href="mailto:{$email}" style="color:#0F766E;">{$email}</a></td></tr>
-                <tr><td style="padding:8px 0; color:#4B5563; font-size:0.85rem;">Objet</td><td style="padding:8px 0; font-weight:600;">{$subject}</td></tr>
-                <tr><td style="padding:8px 0; color:#4B5563; font-size:0.85rem;">Date</td><td style="padding:8px 0; font-size:0.85rem;">{$date}</td></tr>
+        <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Nouveau message Portfolio</title></head>
+        <body style="margin:0;padding:24px 12px;background:#f3f6f7;font-family:Arial,Helvetica,sans-serif;color:#263238;">
+          <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Nouveau message reçu depuis le formulaire du portfolio.</div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+            <tr><td align="center">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;border-collapse:separate;border-spacing:0;background:#ffffff;border-radius:16px;overflow:hidden;">
+                <tr><td style="padding:30px 34px;background:#111827;color:#ffffff;">
+                  <p style="margin:0 0 10px;color:#7dd3c7;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Portfolio · Nouveau message</p>
+                  <h1 style="margin:0;font-size:25px;line-height:1.3;">Vous avez reçu un message</h1>
+                  <p style="margin:9px 0 0;color:#cbd5e1;font-size:14px;">Randrianary Todisoa Fikasana</p>
+                </td></tr>
+                <tr><td style="padding:28px 34px 32px;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background:#f7f9fa;border-radius:10px;">
+                    <tr><td style="padding:11px 16px;color:#64748b;font-size:13px;width:86px;">Nom</td><td style="padding:11px 16px 11px 0;color:#111827;font-size:14px;font-weight:bold;">{$name}</td></tr>
+                    <tr><td style="padding:11px 16px;color:#64748b;font-size:13px;">E-mail</td><td style="padding:11px 16px 11px 0;font-size:14px;"><a href="mailto:{$email}" style="color:#0f766e;text-decoration:none;">{$email}</a></td></tr>
+                    <tr><td style="padding:11px 16px;color:#64748b;font-size:13px;">Objet</td><td style="padding:11px 16px 11px 0;color:#111827;font-size:14px;font-weight:bold;">{$subject}</td></tr>
+                    <tr><td style="padding:11px 16px;color:#64748b;font-size:13px;">Reçu le</td><td style="padding:11px 16px 11px 0;color:#334155;font-size:14px;">{$date}</td></tr>
+                  </table>
+                  <h2 style="margin:26px 0 12px;color:#111827;font-size:17px;">Message</h2>
+                  <div style="padding:18px 20px;border-left:4px solid #0f766e;border-radius:0 10px 10px 0;background:#f3f6f7;color:#334155;font-size:15px;line-height:1.7;overflow-wrap:anywhere;">{$msgHtml}</div>
+                  <table role="presentation" cellspacing="0" cellpadding="0" style="margin:26px 0 0;border-collapse:collapse;">
+                    <tr><td style="border-radius:8px;background:#0f766e;text-align:center;">
+                      <a href="{$replyHref}" style="display:inline-block;padding:13px 22px;border:1px solid #0f766e;border-radius:8px;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">Répondre directement à {$name}</a>
+                    </td></tr>
+                  </table>
+                  <p style="margin:13px 0 0;color:#64748b;font-size:12px;line-height:1.5;">Le bouton ouvre un nouveau message adressé à {$email}. La fonction « Répondre » de votre messagerie fonctionne également.</p>
+                </td></tr>
+                <tr><td style="padding:17px 34px;background:#f7f9fa;color:#64748b;font-size:12px;text-align:center;">Notification automatique du formulaire de contact du portfolio.</td></tr>
               </table>
-              <hr style="border:none; border-top:1px solid #DDE7E5; margin:20px 0;">
-              <h3 style="margin:0 0 12px; color:#111827; font-size:1rem;">Message</h3>
-              <div style="background:#F4F7F6; border-left:3px solid #0F766E; padding:16px 20px; border-radius:0 6px 6px 0; line-height:1.7; color:#1F2937;">{$msgHtml}</div>
-            </div>
-            <div style="background:#F4F7F6; padding:16px 32px; text-align:center; font-size:0.8rem; color:#4B5563;">
-              Message envoyé depuis le formulaire de contact du portfolio
-            </div>
-          </div>
+            </td></tr>
+          </table>
         </body>
         </html>
         HTML;

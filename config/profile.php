@@ -30,11 +30,11 @@ return [
         'level'        => 'Licence 2 Informatique',
         'availability' => 'Disponible pour un stage de 3 mois',
         'email'        => 'contact.todisoa@gmail.com',
-        'phone'        => '+262 34 94 219 65',
+        'phone'        => '+261 34 94 219 65',
         'linkedin'     => '',
         'github'       => 'https://github.com/fyh-todisoa',
         'facebook'     => 'https://facebook.com/todisoafikasana',
-        'whatsapp'     => '+262 34 94 219 65',
+        'whatsapp'     => '+261 34 94 219 65',
     ],
 
     // Photo de profil

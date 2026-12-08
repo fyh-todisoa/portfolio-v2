@@ -184,20 +184,22 @@
         .then(data => {
             setButtonLoading(submitBtn, false);
 
-            if (data.success) {
-                showFeedback('success', data.message || 'Message envoyé avec succès.', data.auto_reply || null);
-                form.reset();
-                const countEl = document.getElementById('messageCount');
-                if (countEl) {
-                    countEl.textContent = '0 / 2000';
-                    countEl.classList.remove('is-near-limit');
-                }
+            if (data.new_token && window.APP) {
+                window.APP.csrfToken = data.new_token;
+                const csrfInput = document.getElementById('csrfToken');
+                if (csrfInput) csrfInput.value = data.new_token;
+            }
 
-                // Mettre à jour le token CSRF avec le nouveau token du serveur
-                if (data.new_token) {
-                    window.APP.csrfToken = data.new_token;
-                    const csrfInput = document.getElementById('csrfToken');
-                    if (csrfInput) csrfInput.value = data.new_token;
+            if (data.success || data.logged_locally) {
+                showFeedback(data.success ? 'success' : 'error', data.message || 'Une erreur est survenue.', data.auto_reply || null);
+
+                if (data.success) {
+                    form.reset();
+                    const countEl = document.getElementById('messageCount');
+                    if (countEl) {
+                        countEl.textContent = '0 / 2000';
+                        countEl.classList.remove('is-near-limit');
+                    }
                 }
 
                 // Scroll vers le message de confirmation
