@@ -52,10 +52,10 @@ $assetBase = rtrim((string)(parse_url(BASE_URL, PHP_URL_PATH) ?: ''), '/');
 
     <!-- Feuilles de style -->
     <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/style.css?v=5.4">
-    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/animations.css?v=4.2">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/animations.css?v=4.3">
     <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/enhancements.css?v=5.5">
     <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/nova-components.css?v=4.0">
-    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/responsive.css?v=5.3">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/responsive.css?v=5.4">
     <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/print.css?v=4.1" media="print">
 
 
