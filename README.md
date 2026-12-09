@@ -174,7 +174,6 @@ Ouvrir `config/projects.php` et modifier ou ajouter un projet :
 Créer un fichier `.env` à la racine du projet et y configurer les paramètres SMTP :
 
 ```dotenv
-APP_SECRET_KEY=remplacer_par_une_cle_aleatoire_de_64_caracteres
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_ENCRYPTION=tls
@@ -185,9 +184,9 @@ SMTP_FROM_EMAIL=votre.email@gmail.com
 SMTP_TO_EMAIL=votre.email@gmail.com
 ```
 
-Générer `APP_SECRET_KEY` avec `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Utiliser la même clé sur toutes les instances de l'application et la définir dans les variables d'environnement de production. Elle signe les jetons CSRF, qui ne dépendent ainsi pas du stockage de session local.
+Le jeton CSRF est lié à un cookie `HttpOnly` propre au domaine et ne dépend pas du stockage local de session PHP, ce qui le rend compatible avec les environnements serverless.
 
-Ne jamais publier ni committer le fichier `.env` ou la clé générée. Utiliser un mot de passe d'application Gmail.
+Ne jamais publier ni committer le fichier `.env`. Utiliser un mot de passe d'application Gmail.
 
 Si SMTP non configuré, les messages sont enregistrés dans `storage/logs/messages.log`.
 

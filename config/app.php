@@ -69,8 +69,6 @@ return [
 
     'env' => $_ENV['APP_ENV'] ?? 'production',
 
-    'app_secret_key' => $_ENV['APP_SECRET_KEY'] ?? '',
-
     'base_url' => rtrim(
         (($_ENV['APP_URL'] ?? '') ?: 'http://localhost/portfolio/public'),
         '/'

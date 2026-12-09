@@ -29,7 +29,7 @@ class ContactController extends Controller
             $newToken = Security::regenerateCsrfToken();
             $this->json([
                 'success' => false,
-                'message' => 'Votre session a expiré ou a changé. Le jeton a été actualisé; veuillez renvoyer le formulaire.',
+                'message' => 'La protection du formulaire a été renouvelée. Veuillez réessayer.',
                 'new_token' => $newToken,
             ], 403);
             return;

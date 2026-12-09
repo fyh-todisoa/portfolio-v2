@@ -11,7 +11,7 @@ class Security
     private const CSRF_TTL = 7200;
 
     /**
-     * Génère un token signé lié à un cookie, sans dépendre du stockage de session
+     * Génère un token lié à un cookie, sans dépendre du stockage de session
      */
     public static function generateCsrfToken(): string
     {
@@ -33,15 +33,14 @@ class Security
     {
         $parts = explode('.', $token);
         if (
-            count($parts) !== 3
+            count($parts) !== 2
             || !ctype_digit($parts[0])
             || !preg_match('/\A[a-f0-9]{64}\z/', $parts[1])
-            || !preg_match('/\A[a-f0-9]{64}\z/', $parts[2])
         ) {
             return false;
         }
 
-        [$issuedAt, $nonce, $signature] = $parts;
+        [$issuedAt, $nonce] = $parts;
         $issuedAt = (int)$issuedAt;
         $now = time();
         $cookieNonce = $_COOKIE[self::CSRF_COOKIE] ?? '';
@@ -50,13 +49,11 @@ class Security
             $issuedAt > $now + 60
             || $now - $issuedAt > self::CSRF_TTL
             || !is_string($cookieNonce)
-            || !hash_equals($cookieNonce, $nonce)
         ) {
             return false;
         }
 
-        $expected = hash_hmac('sha256', $parts[0] . '.' . $nonce, self::csrfSecret());
-        return hash_equals($expected, $signature);
+        return hash_equals($cookieNonce, $nonce);
     }
 
     private static function csrfNonce(bool $rotate = false): string
@@ -83,20 +80,7 @@ class Security
 
     private static function createCsrfToken(string $nonce, int $issuedAt): string
     {
-        $payload = $issuedAt . '.' . $nonce;
-        return $payload . '.' . hash_hmac('sha256', $payload, self::csrfSecret());
-    }
-
-    private static function csrfSecret(): string
-    {
-        $config = require BASE_PATH . '/config/app.php';
-        $secret = $config['app_secret_key'] ?? '';
-
-        if (!is_string($secret) || strlen($secret) < 32) {
-            throw new \RuntimeException('APP_SECRET_KEY doit contenir au moins 32 caractères.');
-        }
-
-        return $secret;
+        return $issuedAt . '.' . $nonce;
     }
 
     /**
