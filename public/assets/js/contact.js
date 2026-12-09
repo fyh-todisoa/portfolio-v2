@@ -176,19 +176,32 @@
         const actionUrl = new URL(form.action, window.location.href);
         const contactUrl = new URL(actionUrl.pathname + actionUrl.search, window.location.origin);
 
-        fetch(contactUrl, {
+        const updateCsrfToken = token => {
+            if (!window.APP) return;
+            window.APP.csrfToken = token;
+            const csrfInput = document.getElementById('csrfToken');
+            if (csrfInput) csrfInput.value = token;
+        };
+
+        const sendForm = (retriedCsrf = false) => fetch(contactUrl, {
             method:  'POST',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
             body:    formData,
-        })
-        .then(response => response.json())
+        }).then(response => response.json().then(data => {
+            if (response.status === 403 && data.new_token && !retriedCsrf) {
+                updateCsrfToken(data.new_token);
+                formData.set('_csrf_token', data.new_token);
+                return sendForm(true);
+            }
+            return data;
+        }));
+
+        sendForm()
         .then(data => {
             setButtonLoading(submitBtn, false);
 
             if (data.new_token && window.APP) {
-                window.APP.csrfToken = data.new_token;
-                const csrfInput = document.getElementById('csrfToken');
-                if (csrfInput) csrfInput.value = data.new_token;
+                updateCsrfToken(data.new_token);
             }
 
             if (data.success || data.logged_locally) {

@@ -7,34 +7,23 @@ namespace App\Core;
  */
 class Security
 {
-    private static string $tokenKey = '_csrf_token';
+    private const CSRF_COOKIE = '_csrf_nonce';
+    private const CSRF_TTL = 7200;
 
     /**
-     * Génère un token CSRF et le stocke en session
+     * Génère un token signé lié à un cookie, sans dépendre du stockage de session
      */
     public static function generateCsrfToken(): string
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-
-        if (empty($_SESSION[self::$tokenKey])) {
-            $_SESSION[self::$tokenKey] = bin2hex(random_bytes(32));
-        }
-
-        return $_SESSION[self::$tokenKey];
+        return self::createCsrfToken(self::csrfNonce(), time());
     }
 
     /**
-     * Régénère un nouveau token CSRF (après succès)
+     * Renouvelle le nonce CSRF et le cookie correspondant
      */
     public static function regenerateCsrfToken(): string
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        $_SESSION[self::$tokenKey] = bin2hex(random_bytes(32));
-        return $_SESSION[self::$tokenKey];
+        return self::createCsrfToken(self::csrfNonce(true), time());
     }
 
     /**
@@ -42,20 +31,72 @@ class Security
      */
     public static function verifyCsrfToken(string $token): bool
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-
-        if (empty($token)) {
+        $parts = explode('.', $token);
+        if (
+            count($parts) !== 3
+            || !ctype_digit($parts[0])
+            || !preg_match('/\A[a-f0-9]{64}\z/', $parts[1])
+            || !preg_match('/\A[a-f0-9]{64}\z/', $parts[2])
+        ) {
             return false;
         }
 
-        $stored = $_SESSION[self::$tokenKey] ?? '';
-        if (empty($stored)) {
+        [$issuedAt, $nonce, $signature] = $parts;
+        $issuedAt = (int)$issuedAt;
+        $now = time();
+        $cookieNonce = $_COOKIE[self::CSRF_COOKIE] ?? '';
+
+        if (
+            $issuedAt > $now + 60
+            || $now - $issuedAt > self::CSRF_TTL
+            || !is_string($cookieNonce)
+            || !hash_equals($cookieNonce, $nonce)
+        ) {
             return false;
         }
 
-        return hash_equals($stored, $token);
+        $expected = hash_hmac('sha256', $parts[0] . '.' . $nonce, self::csrfSecret());
+        return hash_equals($expected, $signature);
+    }
+
+    private static function csrfNonce(bool $rotate = false): string
+    {
+        $nonce = $_COOKIE[self::CSRF_COOKIE] ?? '';
+        if ($rotate || !is_string($nonce) || !preg_match('/\A[a-f0-9]{64}\z/', $nonce)) {
+            $nonce = bin2hex(random_bytes(32));
+            $forwardedProto = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+            $secure = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+                || $forwardedProto === 'https';
+
+            setcookie(self::CSRF_COOKIE, $nonce, [
+                'expires'  => time() + self::CSRF_TTL,
+                'path'     => '/',
+                'secure'   => $secure,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+            $_COOKIE[self::CSRF_COOKIE] = $nonce;
+        }
+
+        return $nonce;
+    }
+
+    private static function createCsrfToken(string $nonce, int $issuedAt): string
+    {
+        $payload = $issuedAt . '.' . $nonce;
+        return $payload . '.' . hash_hmac('sha256', $payload, self::csrfSecret());
+    }
+
+    private static function csrfSecret(): string
+    {
+        $config = require BASE_PATH . '/config/app.php';
+        $secret = $config['app_secret_key'] ?? '';
+
+        if (!is_string($secret) || strlen($secret) < 32) {
+            throw new \RuntimeException('APP_SECRET_KEY doit contenir au moins 32 caractères.');
+        }
+
+        return $secret;
     }
 
     /**

@@ -187,7 +187,7 @@ $assetBase = rtrim((string)(parse_url(BASE_URL, PHP_URL_PATH) ?: ''), '/');
 
 <!-- JavaScript -->
 <script src="<?= Security::escape($assetBase) ?>/assets/js/main.js?v=5.3"></script>
-<script src="<?= Security::escape($assetBase) ?>/assets/js/contact.js?v=5.0"></script>
+<script src="<?= Security::escape($assetBase) ?>/assets/js/contact.js?v=5.1"></script>
 
 </body>
 </html>
