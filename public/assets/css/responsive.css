@@ -86,7 +86,9 @@
     .about__photo  { max-width: 320px; }
 
     /* Expérience */
-    .experience__inner { grid-template-columns: 1fr; }
+    .experience__inner { grid-template-columns: minmax(0, 1fr); }
+    .experience__inner > *,
+    .timeline-item__content { min-width: 0; }
     .experience__aside { position: static; text-align: center; }
 
     /* Projets */
@@ -108,7 +110,8 @@
     .languages__label { text-align: center; }
 
     /* Contact */
-    .contact__inner { grid-template-columns: 1fr; }
+    .contact__inner { grid-template-columns: minmax(0, 1fr); }
+    .contact__inner > * { min-width: 0; }
 
     /* Footer */
     .footer__main { grid-template-columns: 1fr 1fr; gap: var(--space-8); }
@@ -221,6 +224,8 @@
     .hero__social-icon { width: 19px; height: 19px; }
     .hero__cv-link { min-height: 34px; padding: 0 0.45rem; gap: 0.3rem; font-size: 0.62rem; }
     .skill-card    { padding: var(--space-5) var(--space-6); }
+    .timeline-item { gap: var(--space-4); }
+    .timeline-item__card { padding: var(--space-5); }
 }
 
 /* ============================================================
