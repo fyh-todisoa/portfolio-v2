@@ -9,6 +9,7 @@ $pageTitle = $page_title ?? 'Portfolio — Randrianary Todisoa Fikasana';
 
 // URL de base
 $base = rtrim(BASE_URL, '/');
+$assetBase = rtrim((string)(parse_url(BASE_URL, PHP_URL_PATH) ?: ''), '/');
 ?><!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -35,9 +36,9 @@ $base = rtrim(BASE_URL, '/');
     <meta property="og:locale"      content="fr_MG">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="128x128" href="<?= $base ?>/assets/images/favicon-photo.png?v=4">
-    <link rel="shortcut icon" type="image/png" href="<?= $base ?>/assets/images/favicon-photo.png?v=4">
-    <link rel="apple-touch-icon" href="<?= $base ?>/assets/images/favicon-photo.png?v=4">
+    <link rel="icon" type="image/png" sizes="128x128" href="<?= Security::escape($assetBase) ?>/assets/images/favicon-photo.png?v=4">
+    <link rel="shortcut icon" type="image/png" href="<?= Security::escape($assetBase) ?>/assets/images/favicon-photo.png?v=4">
+    <link rel="apple-touch-icon" href="<?= Security::escape($assetBase) ?>/assets/images/favicon-photo.png?v=4">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,12 +51,12 @@ $base = rtrim(BASE_URL, '/');
           crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Feuilles de style -->
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/style.css?v=5.3">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/animations.css?v=4.2">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/enhancements.css?v=5.5">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/nova-components.css?v=4.0">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/responsive.css?v=5.2">
-    <link rel="stylesheet" href="<?= $base ?>/assets/css/print.css?v=4.1" media="print">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/style.css?v=5.3">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/animations.css?v=4.2">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/enhancements.css?v=5.5">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/nova-components.css?v=4.0">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/responsive.css?v=5.2">
+    <link rel="stylesheet" href="<?= Security::escape($assetBase) ?>/assets/css/print.css?v=4.1" media="print">
 
 
     <!-- Données globales pour JavaScript -->
@@ -185,8 +186,8 @@ $base = rtrim(BASE_URL, '/');
 </div>
 
 <!-- JavaScript -->
-<script src="<?= $base ?>/assets/js/main.js?v=5.3"></script>
-<script src="<?= $base ?>/assets/js/contact.js?v=5.0"></script>
+<script src="<?= Security::escape($assetBase) ?>/assets/js/main.js?v=5.3"></script>
+<script src="<?= Security::escape($assetBase) ?>/assets/js/contact.js?v=5.0"></script>
 
 </body>
 </html>
