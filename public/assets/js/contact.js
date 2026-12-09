@@ -173,9 +173,10 @@
             formData.set('_csrf_token', window.APP.csrfToken);
         }
 
-        const baseUrl = window.APP ? window.APP.baseUrl : '';
+        const actionUrl = new URL(form.action, window.location.href);
+        const contactUrl = new URL(actionUrl.pathname + actionUrl.search, window.location.origin);
 
-        fetch(baseUrl + '/contact', {
+        fetch(contactUrl, {
             method:  'POST',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
             body:    formData,

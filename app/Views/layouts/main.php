@@ -186,7 +186,7 @@ $base = rtrim(BASE_URL, '/');
 
 <!-- JavaScript -->
 <script src="<?= $base ?>/assets/js/main.js?v=5.3"></script>
-<script src="<?= $base ?>/assets/js/contact.js?v=4.9"></script>
+<script src="<?= $base ?>/assets/js/contact.js?v=5.0"></script>
 
 </body>
 </html>
